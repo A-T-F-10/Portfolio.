@@ -33,6 +33,13 @@
       tags: ["Laravel", "PHP", "MySQL", "Enterprise"], stats: [],
     },
     {
+      id: "p17", name: "NEXUS FMS", ar: "نظام إدارة المرافق", sub: "Facility management field app", cat: "app", size: "xl", dark: true,
+      img: "images/fms-nexus.png", link: "", host: "",
+      desc: "Lead developer of the field app for Zimam’s facility management system. Technicians and supervisors run work orders, checklists, approvals, tasks and GPS attendance from their phones — 33 screens across 12 feature modules, consuming 67 API endpoints of an Odoo 19 backend. Arabic-first RTL with full English (1,400+ translated strings), push notifications, attachments, Sentry monitoring, and signed Android releases shipped automatically through GitHub Actions.",
+      tags: ["Flutter", "Cubit", "Odoo", "Firebase", "Sentry", "CI/CD"],
+      stats: [{ v: "1,500+", l: "automated tests" }, { v: "67K", l: "lines of Dart" }, { v: "32", l: "builds shipped" }],
+    },
+    {
       id: "p3", name: "المركز العام للنقل", ar: "", sub: "Hajj transport compliance", cat: "app", size: "tall",
       img: "images/2.png", link: "", host: "",
       desc: "Transportation compliance monitoring system for buses and gathering points during Hajj. Tracks fleet operations, station compliance, route management, and real-time GPS monitoring for pilgrimage transportation services.",
@@ -86,6 +93,30 @@
       desc: "App for searching and connecting with charitable organizations. Browse profiles, services, and contact details with smooth cross-platform navigation.",
       tags: ["Flutter", "REST API", "Dart"], stats: [],
     },
+    {
+      id: "p13", name: "Khandamh", ar: "خندمة", sub: "Hajj & Umrah media platform", cat: "web", size: "one", dark: true,
+      img: "images/khandamh.jpg", link: "https://khandamh.com/", host: "khandamh.com",
+      desc: "Award-winning media platform covering Hajj and Umrah — news, stories, and visual content about Makkah and the pilgrimage season, with a fast, content-managed publishing workflow.",
+      tags: ["WordPress", "PHP", "MySQL", "CMS"], stats: [],
+    },
+    {
+      id: "p14", name: "Trqem", ar: "ترقيم", sub: "Digital marketing agency", cat: "web", size: "one", dark: true,
+      img: "images/trqem.png", link: "https://trqem.sa/", host: "trqem.sa",
+      desc: "Website for a digital marketing and creative agency — showcases services, portfolio work, and campaigns, with lead-capture contact forms and a responsive layout.",
+      tags: ["WordPress", "PHP", "MySQL"], stats: [],
+    },
+    {
+      id: "p15", name: "Alamry Law Firm", ar: "العمري", sub: "Law firm website", cat: "web", size: "one",
+      img: "images/Untitled design (4).png", link: "https://alamry.sa/", host: "alamry.sa",
+      desc: "Professional website for a law firm covering a range of legal services. Displays practice areas, attorney profiles, and client testimonials, with inquiry forms and appointment scheduling.",
+      tags: ["HTML/CSS", "JavaScript", "PHP"], stats: [],
+    },
+    {
+      id: "p16", name: "MeQRCode", ar: "", sub: "QR generator & scanner", cat: "app", size: "one",
+      img: "images/qrcode.png", link: "", host: "",
+      desc: "Cross-platform QR code generator and scanner app. Custom QR creation, fast camera scanning, and secure data handling — shipped bug-free within the timeline.",
+      tags: ["Flutter", "Dart", "Camera"], stats: [],
+    },
   ];
 
   // =========================
@@ -98,13 +129,28 @@
   const canHover = window.matchMedia("(hover: hover)").matches;
   const useIO = html.classList.contains("io") && "IntersectionObserver" in window;
   const pad = (n) => String(n).padStart(2, "0");
-  const catLabel = (c) => (c === "app" ? "Mobile app" : "Web platform");
+  // =========================
+  // Language (English by default; Arabic from js/i18n-ar.js)
+  // =========================
+  const AR = { text: window.AR_TEXT || {}, attr: window.AR_ATTR || {}, ui: window.AR_UI || {}, proj: window.AR_PROJECTS || {} };
+  let lang = html.lang === "ar" ? "ar" : "en";
+  const isAr = () => lang === "ar";
+  // T("Visit {host}", {host}) -> the Arabic string when Arabic is on, with {placeholders} filled
+  const T = (en, vars) => {
+    let out = isAr() && AR.ui[en] ? AR.ui[en] : en;
+    if (vars) Object.keys(vars).forEach((k) => { out = out.replace("{" + k + "}", vars[k]); });
+    return out;
+  };
+  const pSub = (p) => (isAr() && AR.proj[p.id] ? AR.proj[p.id].sub : p.sub);
+  const pDesc = (p) => (isAr() && AR.proj[p.id] ? AR.proj[p.id].desc : p.desc);
+  const pStat = (p, i) => (isAr() && AR.proj[p.id] && AR.proj[p.id].stats ? AR.proj[p.id].stats[i] : p.stats[i].l);
+  const catLabel = (c) => T(c === "app" ? "Mobile app" : "Web platform");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const svg = (paths, size = 16) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
   const ICON_NE = svg('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>');
   const ICON_RIGHT = svg('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', 18);
-  const LIVE = '<span class="blive"><span class="dot pulse"></span>Live</span>';
+  const live = () => `<span class="blive"><span class="dot pulse"></span>${T("Live")}</span>`;
 
   // Sets --mx/--my (cursor position inside el) for the spotlight and glow effects.
   function trackPointer(el, e) {
@@ -225,30 +271,30 @@
 
   function cardHTML(p, i) {
     const stats = p.size === "xl" && p.stats.length
-      ? `<span class="bstats">${p.stats.map((s) => `<span class="bstat"><b>${esc(s.v)}</b><span>${esc(s.l)}</span></span>`).join("")}</span>`
+      ? `<span class="bstats">${p.stats.map((s, k) => `<span class="bstat"><b>${esc(s.v)}</b><span>${esc(pStat(p, k))}</span></span>`).join("")}</span>`
       : "";
     return `
       <div class="bw s-${p.size}" style="animation-delay:${(i * 0.05).toFixed(2)}s">
-        <button type="button" class="bcard glow" style="--c:${i % 4}" data-id="${p.id}" aria-label="Open ${esc(p.name)} case study">
+        <button type="button" class="bcard glow" style="--c:${i % 4}" data-id="${p.id}" aria-label="${esc(T("Open {name} case study", { name: p.name }))}">
           <span class="bplate${p.dark ? " dark" : ""}">
             <img src="${encodeURI(p.img)}" alt="" loading="lazy" decoding="async">
             <span class="bnum">${numberOf(p)}</span>
-            ${p.link ? LIVE : ""}
+            ${p.link ? live() : ""}
             <span class="bcat">${catLabel(p.cat)}</span>
           </span>
           <span class="bmeta">
             <span class="btop">
               <span class="btxt">
                 <span class="bname">${esc(p.name)}${p.ar ? `<span class="bar" lang="ar" dir="rtl">${esc(p.ar)}</span>` : ""}</span>
-                <span class="bsub">${esc(p.sub)}</span>
+                <span class="bsub">${esc(pSub(p))}</span>
               </span>
               <span class="barr">${ICON_NE}</span>
             </span>
-            <span class="bdesc">${esc(p.desc)}</span>
+            <span class="bdesc">${esc(pDesc(p))}</span>
             <span class="btags">${p.tags.slice(0, 4).map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span>
             ${stats}
           </span>
-          <span class="bclip" aria-hidden="true"><span class="bview">View</span></span>
+          <span class="bclip" aria-hidden="true"><span class="bview">${T("View")}</span></span>
         </button>
       </div>`;
   }
@@ -321,26 +367,26 @@
 
   function caseHTML(p) {
     const stats = p.stats.length
-      ? `<div class="case-stats">${p.stats.map((s) => `<div class="case-stat"><b>${esc(s.v)}</b><span>${esc(s.l)}</span></div>`).join("")}</div>`
+      ? `<div class="case-stats">${p.stats.map((s, k) => `<div class="case-stat"><b>${esc(s.v)}</b><span>${esc(pStat(p, k))}</span></div>`).join("")}</div>`
       : "";
     const visit = p.link
-      ? `<a href="${esc(p.link)}" target="_blank" rel="noopener" class="btn btn-accent"><span class="roll"><span>Visit ${esc(p.host)}</span><span aria-hidden="true">Visit ${esc(p.host)}</span></span><span class="arr arr-ne">${svg('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', 18)}</span></a>`
+      ? `<a href="${esc(p.link)}" target="_blank" rel="noopener" class="btn btn-accent"><span class="roll"><span>${esc(T("Visit {host}", { host: p.host }))}</span><span aria-hidden="true">${esc(T("Visit {host}", { host: p.host }))}</span></span><span class="arr arr-ne">${svg('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>', 18)}</span></a>`
       : "";
     return `
       <div class="ov-plate${p.dark ? " dark" : ""}">
         <img src="${encodeURI(p.img)}" alt="${esc(p.name)} logo">
-        ${p.link ? LIVE : ""}
+        ${p.link ? live() : ""}
       </div>
       <div>
-        <p class="case-sub">${esc(p.sub)}</p>
+        <p class="case-sub">${esc(pSub(p))}</p>
         <h2 class="case-title" id="case-title">${esc(p.name)}</h2>
         ${p.ar ? `<p class="case-ar" lang="ar" dir="rtl">${esc(p.ar)}</p>` : ""}
-        <p class="case-desc">${esc(p.desc)}</p>
+        <p class="case-desc">${esc(pDesc(p))}</p>
         ${stats}
         <div class="case-tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
         <div class="case-ctas">
           ${visit}
-          <a href="#contact" class="btn btn-line" data-close data-keep-scroll><span class="roll"><span>Ask me about this build</span><span aria-hidden="true">Ask me about this build</span></span><span class="arr">${ICON_RIGHT}</span></a>
+          <a href="#contact" class="btn btn-line" data-close data-keep-scroll><span class="roll"><span>${T("Ask me about this build")}</span><span aria-hidden="true">${T("Ask me about this build")}</span></span><span class="arr">${ICON_RIGHT}</span></a>
         </div>
       </div>`;
   }
@@ -437,15 +483,17 @@
     if (!form) return;
     const btn = $("#cf-submit");
     const status = $("#cf-status");
-    const original = btn.innerHTML;
+    const original = () => btn.innerHTML; // read at submit time so it follows the language
 
     const setStatus = (text, isError) => {
       status.textContent = text;
       status.classList.toggle("err", !!isError);
     };
 
+    let idle = btn.innerHTML;
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      idle = original();
 
       const fields = $$(".field", form);
       let firstInvalid = null;
@@ -455,14 +503,14 @@
         if (bad && !firstInvalid) firstInvalid = f;
       });
       if (firstInvalid) {
-        setStatus("Please fill in every field with a valid email.", true);
+        setStatus(T("Please fill in every field with a valid email."), true);
         firstInvalid.focus();
         return;
       }
 
       const data = Object.fromEntries(new FormData(form));
       btn.disabled = true;
-      btn.textContent = "Sending…";
+      btn.textContent = T("Sending…");
       setStatus("");
 
       try {
@@ -473,18 +521,18 @@
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
         btn.classList.add("is-sent");
-        btn.textContent = "Message sent — thank you";
-        setStatus("Thanks — your message is on its way.");
+        btn.textContent = T("Message sent — thank you");
+        setStatus(T("Thanks — your message is on its way."));
         form.reset();
       } catch (err) {
         const mailto = `mailto:a.addam710@gmail.com?subject=${encodeURIComponent(data.subject)}&body=${encodeURIComponent(`Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`)}`;
         window.location.href = mailto;
-        btn.textContent = "Opening your email app…";
-        setStatus("The site couldn't send it directly, so your email app is opening with the message filled in.");
+        btn.textContent = T("Opening your email app…");
+        setStatus(T("The site couldn't send it directly, so your email app is opening with the message filled in."));
       }
 
       setTimeout(() => {
-        btn.innerHTML = original;
+        btn.innerHTML = idle;
         btn.classList.remove("is-sent");
         btn.disabled = false;
       }, 4000);
@@ -493,6 +541,68 @@
     form.addEventListener("input", (e) => {
       if (e.target.matches(".field") && e.target.checkValidity()) e.target.removeAttribute("aria-invalid");
     });
+  }
+
+  // =========================
+  // Language toggle
+  // =========================
+  // Page text is swapped node by node: the English stays in the markup, and each text node
+  // or attribute whose trimmed English is in AR_TEXT / AR_ATTR gets the Arabic. Switching back
+  // restores the saved English. The project grid and case view are re-rendered from data.
+  const textOrig = new Map();
+  const attrOrig = [];
+  const ATTRS = ["placeholder", "aria-label", "alt"];
+  const DYNAMIC = "#bento, #case-body, script, style, svg";
+  let collected = false;
+
+  function collectText() {
+    collected = true;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest(DYNAMIC) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    let n;
+    while ((n = walker.nextNode())) {
+      const key = n.nodeValue.trim();
+      if (key && AR.text[key]) textOrig.set(n, n.nodeValue);
+    }
+    $$(ATTRS.map((a) => `[${a}]`).join(","), document.body).forEach((el) => {
+      if (el.closest(DYNAMIC)) return;
+      ATTRS.forEach((a) => {
+        const v = el.getAttribute(a);
+        if (v && AR.attr[v]) attrOrig.push([el, a, v]);
+      });
+    });
+  }
+
+  const enTitle = document.title;
+  function applyLang(next, save) {
+    lang = next;
+    if (!collected) collectText();
+    html.lang = lang;
+    html.dir = isAr() ? "rtl" : "ltr";
+    document.title = isAr() && AR.ui.title ? AR.ui.title : enTitle;
+    textOrig.forEach((en, node) => {
+      const key = en.trim();
+      node.nodeValue = isAr() ? en.replace(key, AR.text[key]) : en;
+    });
+    attrOrig.forEach(([el, a, en]) => el.setAttribute(a, isAr() ? AR.attr[en] : en));
+    const b = $("#lang-btn");
+    if (b) {
+      b.textContent = isAr() ? "EN" : "ع";
+      b.setAttribute("lang", isAr() ? "en" : "ar");
+      b.setAttribute("aria-label", isAr() ? "Switch to English" : "التبديل إلى العربية");
+    }
+    if (save) {
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+    }
+    renderGrid();
+    if (ov && !ov.hidden && caseId) fillCase(caseId);
+  }
+
+  function initLang() {
+    const b = $("#lang-btn");
+    if (b) b.addEventListener("click", () => applyLang(isAr() ? "en" : "ar", true));
+    if (isAr()) applyLang("ar", false);
   }
 
   // =========================
@@ -507,6 +617,7 @@
     initFilters();
     initCase();
     initContactForm();
+    initLang();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

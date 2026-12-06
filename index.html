@@ -17,6 +17,14 @@
 		(function () {
 			var d = document.documentElement;
 			d.classList.add("js");
+			// Language: ?lang=ar|en in the link wins, then the visitor's saved choice. Set before
+			// first paint so the page lays out right-to-left from the start; js/app.js swaps the text.
+			try {
+				var q = (location.search.match(/[?&]lang=(ar|en)/) || [])[1];
+				var l = q || localStorage.getItem("lang");
+				if (q) localStorage.setItem("lang", q);
+				if (l === "ar") { d.lang = "ar"; d.dir = "rtl"; }
+			} catch (e) {}
 			try {
 				if (sessionStorage.getItem("intro-seen")) d.classList.add("no-intro");
 				else sessionStorage.setItem("intro-seen", "1");
@@ -61,6 +69,7 @@
 			</div>
 			<div class="nav-right">
 				<span class="nav-time">MECCA <span class="clock" data-clock>--:--:--</span></span>
+				<button type="button" class="lang-btn" id="lang-btn" lang="ar" aria-label="التبديل إلى العربية">ع</button>
 				<a href="#contact" class="btn btn-accent btn-sm"><span class="roll"><span>Let's talk</span><span aria-hidden="true">Let's talk</span></span></a>
 				<button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><span></span><span></span></button>
 			</div>
@@ -163,7 +172,7 @@
 					<div class="metric sr"><div class="metric-num"><span class="sr-only">10</span><span class="count" aria-hidden="true" style="--to:10"></span><span class="accent">+</span></div><div class="lbl">Mobile apps shipped</div></div>
 					<div class="metric sr"><div class="metric-num"><span class="sr-only">7</span><span class="count" aria-hidden="true" style="--to:7"></span><span class="accent">+</span></div><div class="lbl">Backend systems</div></div>
 					<div class="metric sr"><div class="metric-num"><span class="sr-only">3</span><span class="count" aria-hidden="true" style="--to:3"></span><span class="accent">+</span></div><div class="lbl">Years experience</div></div>
-					<div class="metric sr"><div class="metric-num"><span class="sr-only">2</span><span class="count" aria-hidden="true" style="--to:2"></span><span class="accent">+</span></div><div class="lbl">Cloud deployments</div></div>
+					<div class="metric sr"><div class="metric-num"><span class="sr-only">63K</span><span class="count" aria-hidden="true" style="--to:63"></span><span class="accent">K+</span></div><div class="lbl">Users served</div></div>
 				</div>
 
 				<div class="about-grid">
@@ -215,14 +224,14 @@
 					<div class="sh-row"><span class="lbl">02</span><span class="line-grow"></span><span class="lbl">Selected work</span></div>
 					<div class="sh-split">
 						<div>
-							<h2 class="h2 h2-xl srm"><span>Selected<br>engineering <span class="outline-h">work</span><sup>(<span id="work-count">12</span>)</sup></span></h2>
+							<h2 class="h2 h2-xl srm"><span>Selected<br>engineering <span class="outline-h">work</span><sup>(<span id="work-count">17</span>)</sup></span></h2>
 							<p class="sh-note sh-note-lg">Real systems built for real users — not tutorial projects. Pick one to open the case.</p>
 						</div>
 						<div class="seg" id="seg" role="group" aria-label="Filter projects">
 							<span class="seg-ind" aria-hidden="true"></span>
 							<button type="button" class="seg-btn on" data-filter="all" aria-pressed="true">All<span class="n"></span></button>
-							<button type="button" class="seg-btn" data-filter="app" aria-pressed="false">Mobile apps<span class="n"></span></button>
-							<button type="button" class="seg-btn" data-filter="web" aria-pressed="false">Web platforms<span class="n"></span></button>
+							<button type="button" class="seg-btn" data-filter="app" aria-pressed="false"><span class="l-full">Mobile apps</span><span class="l-short">Apps</span><span class="n"></span></button>
+							<button type="button" class="seg-btn" data-filter="web" aria-pressed="false"><span class="l-full">Web platforms</span><span class="l-short">Web</span><span class="n"></span></button>
 						</div>
 					</div>
 				</div>
@@ -267,35 +276,11 @@
 			</div>
 		</section>
 
-		<!-- What's next -->
-		<section class="next sec">
-			<div class="wrap">
-				<div class="sh">
-					<div class="sh-row"><span class="lbl">04</span><span class="line-grow"></span><span class="lbl">What's next</span></div>
-					<h2 class="h2 srm"><span>What I'm currently exploring</span></h2>
-				</div>
-				<div class="tiers">
-					<div class="card next-card sr glow lift">
-						<span class="orbit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>
-						<div><h3>Cloud Infrastructure</h3><p>Deepening expertise in Kubernetes, AWS, and infrastructure-as-code for production deployments.</p></div>
-					</div>
-					<div class="card next-card sr glow lift">
-						<span class="orbit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg></span>
-						<div><h3>AI-Powered Features</h3><p>Integrating LLM APIs and machine learning capabilities into mobile and web applications.</p></div>
-					</div>
-					<div class="card next-card sr glow lift">
-						<span class="orbit"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg></span>
-						<div><h3>Open Source Contributions</h3><p>Contributing reusable packages and architectural patterns to the Flutter community.</p></div>
-					</div>
-				</div>
-			</div>
-		</section>
-
 		<!-- Contact -->
 		<section id="contact" class="contact sec">
 			<div class="wrap">
 				<div class="sh">
-					<div class="sh-row"><span class="lbl">05</span><span class="line-grow"></span><span class="lbl">Contact</span></div>
+					<div class="sh-row"><span class="lbl">04</span><span class="line-grow"></span><span class="lbl">Contact</span></div>
 				</div>
 				<div class="contact-grid">
 					<div class="sr">
@@ -367,6 +352,7 @@
 		</div>
 	</div>
 
+	<script src="js/i18n-ar.js"></script>
 	<script src="js/app.js"></script>
 </body>
 </html>
