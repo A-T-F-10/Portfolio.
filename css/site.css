@@ -293,6 +293,7 @@ a.lbl:hover { color: var(--accent); }
 .seg-btn:hover { color: var(--text); }
 .seg-btn.on, .seg-btn.on:hover { color: var(--on-accent); }
 .seg-btn .n { font-family: var(--f-mono); font-size: 11px; opacity: .7; }
+.seg-btn .l-short { display: none; }
 
 .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; grid-auto-flow: dense; gap: 16px; }
 .s-xl { grid-column: span 2; grid-row: span 2; }
@@ -314,6 +315,14 @@ a.lbl:hover { color: var(--accent); }
 .blive .dot { width: 6px; height: 6px; }
 .bcat { position: absolute; bottom: 12px; left: 16px; font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #3A3A37; }
 .bplate.dark, .ov-plate.dark { background: #000; }
+/* every plate is dark; logos with a baked-in white background become a centered white card */
+.bplate:not(.dark), .ov-plate:not(.dark) { background: #000; }
+.bplate:not(.dark) img, .ov-plate:not(.dark) img { width: auto; height: 72%; max-width: 86%; aspect-ratio: 1 / 1; padding: 4%; border-radius: 18px; background: var(--plate); object-fit: contain; }
+.ov-plate:not(.dark) img { height: 64%; border-radius: 24px; }
+.bplate:not(.dark) .bnum, .ov-plate:not(.dark) .bnum { color: var(--text); }
+.bplate:not(.dark) .bcat { color: var(--text-2); }
+.bplate:not(.dark) .blive { border: 1px solid rgba(242,241,236,.22); }
+.bplate:not(.dark)::after, .ov-plate:not(.dark)::after { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 48%, transparent 66%); }
 .dark .bnum { color: var(--text); }
 .dark .bcat { color: var(--text-2); }
 .dark .blive { border: 1px solid rgba(242,241,236,.22); }
@@ -393,10 +402,6 @@ a.lbl:hover { color: var(--accent); }
 .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(242,241,236,.3); transition: background-color .3s, transform .3s; }
 .chip:hover { transform: translateY(-3px); border-color: var(--accent); color: var(--text); }
 .chip:hover::before { background: var(--accent); transform: scale(1.4); }
-.next { padding-top: 0; }
-.next-card { gap: 28px; }
-.next-card h3 { font-size: 26px; }
-.next-card p { margin: 12px 0 0; font-size: 15px; line-height: 1.65; color: var(--text-2); }
 .orbit { position: relative; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 50%; border: 1px dashed rgba(242,241,236,.24); }
 .orbit::after { content: ""; position: absolute; top: -4px; left: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transform-origin: 4px 40px; animation: spin 7s linear infinite; }
 
@@ -472,11 +477,45 @@ a.crow:hover .arr { color: var(--accent); }
 .io .in .count { animation-play-state: running; }
 
 /* ---------- responsive ---------- */
+/* ---------- language toggle ---------- */
+.lang-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; color: var(--text); font-family: 'IBM Plex Sans Arabic', var(--f-body); font-size: 17px; font-weight: 600; line-height: 1; cursor: pointer; transition: border-color .3s, color .3s; }
+.lang-btn:lang(en) { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; }
+.lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Arabic / right-to-left ---------- */
+/* Arabic letters join, so tracking breaks words: reset it everywhere, and give the tall script more line height. */
+html[lang="ar"] { --f-mono: 'JetBrains Mono', 'IBM Plex Sans Arabic', ui-monospace, monospace; }
+html[lang="ar"] body * { letter-spacing: 0 !important; }
+html[lang="ar"] .hero-name { line-height: 1.12; }
+html[lang="ar"] .mask { padding-bottom: .12em; }
+html[lang="ar"] .h2, html[lang="ar"] .h2-xl, html[lang="ar"] .big-head { line-height: 1.2; }
+html[lang="ar"] .statement { line-height: 1.5; }
+html[lang="ar"] .hero-build { line-height: 1.5; }
+html[lang="ar"] .ticker, html[lang="ar"] .ticker-in > span { height: 1.5em; line-height: 1.5em; }
+html[lang="ar"] .roll { height: 1.5em; line-height: 1.5em; }
+html[lang="ar"] .lbl, html[lang="ar"] .flabel, html[lang="ar"] .crow-k { font-size: 13px; }
+/* decorative, code-like and positioned pieces keep their left-to-right layout */
+html[dir="rtl"] .hero-visual, html[dir="rtl"] .bands, html[dir="rtl"] .wm, html[dir="rtl"] .term,
+html[dir="rtl"] .bplate, html[dir="rtl"] .ov-plate, html[dir="rtl"] .seg, html[dir="rtl"] .hero-foot { direction: ltr; }
+/* numbers with a trailing "+" read left to right */
+html[dir="rtl"] .metric-num, html[dir="rtl"] .bstat b, html[dir="rtl"] .case-stat b { direction: ltr; unicode-bidi: isolate; text-align: right; }
+html[dir="rtl"] .crow-v, html[dir="rtl"] .biglink, html[dir="rtl"] .info dd a, html[dir="rtl"] .mmenu-foot a { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] .metric { border-right: 0; border-left: 1px solid rgba(242,241,236,.1); }
+html[dir="rtl"] .metric:first-child { padding-left: 28px; padding-right: 0; }
+html[dir="rtl"] .metric:last-child { border-left: 0; }
+html[dir="rtl"] .info dd { text-align: left; }
+html[dir="rtl"] .h2 sup { margin-left: 0; margin-right: 10px; }
+html[dir="rtl"] a.crow:hover { padding-left: 0; padding-right: 14px; }
+html[dir="rtl"] .case-ar { text-align: right; }
+/* arrows point the reading direction */
+html[dir="rtl"] .arr:not(.arr-up) svg, html[dir="rtl"] .barr svg { transform: scaleX(-1); }
+html[dir="rtl"] .btn:hover .arr { transform: translateX(-4px); }
+html[dir="rtl"] .ov-next:hover .nx { transform: translateX(-12px); }
+
 @media (max-width: 960px) {
   :root { --pad: 20px; }
   .sec { padding-top: 104px; padding-bottom: 104px; }
-  .next { padding-top: 0; }
-  .nav-links, .nav-time, .hide-m { display: none; }
+    .nav-links, .nav-time, .hide-m { display: none; }
   .menu-btn { display: grid; }
   .nav-right .btn-sm { display: none; }
   .hero { min-height: 0; }
@@ -501,13 +540,20 @@ a.crow:hover .arr { color: var(--accent); }
   .ov-bar { padding: 10px 10px 10px 20px; }
   .ov-next { padding: 24px 20px; }
 }
+@media (max-width: 960px) {
+  html[dir="rtl"] .metric, html[dir="rtl"] .metric:first-child { padding: 28px 0 24px 16px; border-left: 0; }
+  html[dir="rtl"] .metric:nth-child(odd) { border-right: 0; border-left: 1px solid rgba(242,241,236,.1); }
+  html[dir="rtl"] .metric:nth-child(even) { border-left: 0; padding-left: 0; padding-right: 16px; }
+}
 @media (max-width: 600px) {
   .bento { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .s-xl, .s-wide, .s-tall { grid-column: auto; grid-row: auto; }
   .bcard, .s-wide .bcard { flex-direction: column; }
   .bplate, .s-wide .bplate { flex: none; aspect-ratio: 4 / 3; }
   .seg { width: 100%; }
-  .seg-btn { padding: 0 8px; }
+  .seg-btn { padding: 0 8px; gap: 6px; }
+  .seg-btn .l-full { display: none; }
+  .seg-btn .l-short { display: inline; }
   .ov-cat { display: none; }
   .form-row { grid-template-columns: minmax(0, 1fr); }
   .crow-k { width: 88px; }
